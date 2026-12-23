@@ -1,0 +1,16 @@
+# dependencies and builds
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# local experiment tracking
+mlruns/
+mlflow.db*
+# Amazon data is CC BY-NC 4.0: download it, do not redistribute it
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+*.log
+.DS_Store
