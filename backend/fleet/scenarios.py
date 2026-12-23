@@ -90,11 +90,16 @@ def build_fleet(depot: tuple[float, float], count: int, max_stops: int = 7) -> l
 
 def make_instance(day: str = "synthetic-1", scenario: str = "normal", trucks: int | None = None,
                   orders: int | None = None, seed: int = 0, config: Config | None = None) -> Instance:
+    return from_day(load_day(day), scenario, trucks, orders, seed, config)
+
+
+def from_day(d: Day, scenario: str = "normal", trucks: int | None = None, orders: int | None = None,
+             seed: int = 0, config: Config | None = None) -> Instance:
     """A day plus a scenario. `orders` keeps a random subset, for size experiments."""
     if scenario not in SCENARIOS:
         raise ValueError(f"unknown scenario '{scenario}'")
-    spec, d = SCENARIOS[scenario], load_day(day)
-    rng = np.random.default_rng([seed, sum(map(ord, day))])
+    spec = SCENARIOS[scenario]
+    rng = np.random.default_rng([seed, sum(map(ord, d.name))])
     chosen = d.orders
     for o in chosen:  # drawn for every order first, so a subset keeps the same attributes
         u = rng.random(3)
@@ -114,4 +119,4 @@ def make_instance(day: str = "synthetic-1", scenario: str = "normal", trucks: in
         chosen = [chosen[i] for i in keep]
     fleet = build_fleet(d.depot, spec["trucks"] if trucks is None else trucks, spec.get("max_stops", 7))
     return Instance(fleet, chosen, d.depot, d.travel, config or Config(),
-                    name=f"{day}/{scenario}", source=d.source)
+                    name=f"{d.name}/{scenario}", source=d.source)
