@@ -7,6 +7,9 @@ from .models import Plan
 from .problem import EPS, Problem
 
 
+NEED_NAMES = {"reefer": "refrigeration", "liftgate": "tail-lift"}
+
+
 def clock(minutes: float) -> str:
     m = int(round(minutes))
     return f"{m // 60 % 24:02d}:{m % 60:02d}"
@@ -17,7 +20,7 @@ def _why_not(p: Problem, k: int, route: list[int], o: int) -> str:
     truck, order = p.trucks[k], p.orders[o]
     missing = sorted(set(order.needs) - set(truck.capabilities))
     if missing:
-        return f"has no {' or '.join(missing)}"
+        return f"has no {' or '.join(NEED_NAMES.get(x, x) for x in missing)}"
     if p.route_cost(k, [o]) == inf:
         return "cannot do this order even with an empty day"
     if len(route) >= truck.max_stops:

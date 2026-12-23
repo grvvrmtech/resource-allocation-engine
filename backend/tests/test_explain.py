@@ -25,7 +25,7 @@ def test_optimal_plan_has_no_missed_single_move(p):
 def test_reasons_name_the_blocking_constraint(p):
     cold = next(i for i, o in enumerate(p.orders) if "reefer" in o.needs)
     reasons = {a["truck"]: a["reason"] for a in explain(p, Plan({}), cold)["alternatives"]}
-    assert reasons["T01"] == "has no reefer"
+    assert reasons["T01"] == "has no refrigeration"
 
 
 def test_missed_saving_is_admitted(p):

@@ -30,7 +30,7 @@ STRATEGIES: dict[str, Strategy] = {
                           "Finds the best one-order-per-truck matching, then repeats with the orders left over."),
     "lns": Strategy(large_neighbourhood_search, "Neighbourhood search",
                     "Improves a greedy plan by repeatedly removing some orders and rebuilding around them."),
-    "exact": Strategy(exact, "Exact (column generation)",
+    "exact": Strategy(exact, "Exact method",
                       "Builds the best possible routes and proves how close the plan is to optimal."),
 }
 
