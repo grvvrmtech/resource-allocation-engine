@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Resource Allocation Engine: technical write-up</title>
+<style>
+  @page { size: A4; margin: 14mm 17mm; }
+  body { font: 11pt/1.3 "Liberation Sans", Arial, sans-serif; color: #191919; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 1mm; }
+  h2 { font-size: 12pt; margin: 3mm 0 1mm; color: #00674a; break-after: avoid; }
+  p { margin: 0 0 1.6mm; }
+  .by { color: #555; }
+  table { border-collapse: collapse; width: 100%; margin: 1mm 0 2mm; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: .6mm 2mm .6mm 0; border-bottom: .25mm solid #ccc; }
+  .n td:not(:first-child), .n th:not(:first-child) { text-align: right; }
+</style>
+<h1>Resource Allocation Engine: assigning trucks to delivery orders</h1>
+<p class="by">Gaurav Verma. Track C, Applied Optimization (Pure Optimization). Scenario S1, Supply Chain.</p>
+
+<h2>1. Problem and domain</h2>
+<p>Each morning a dispatcher decides which truck takes which orders, in what sequence, and which orders go to an outside carrier. The choices interact: giving the only refrigerated van a nearby dry order can force a costly outsourced cold delivery later. Orders, trucks and travel times are known at planning time, so this is a <b>decision</b> problem. There is nothing to predict and no history of decisions to learn from, which is why I chose optimization over ML.</p>
+<p><b>Data.</b> Ten depot-days built from the 2021 Amazon Last Mile dataset (real stops, volumes, service and travel times). An order is a block of neighbouring zones, about 40 minutes of work. Truck types, rupee costs, refrigeration and priorities are my assumptions.</p>
+<p><b>Formulation.</b> Variables: y<sub>r</sub> = 1 if route r runs; u<sub>o</sub> = 1 if order o is outsourced. Minimise daily cost in ₹: truck activation, driving minutes, lateness and outsourcing. Each order must be delivered or outsourced (customer commitment), and each truck class has a fixed count (fleet size). Every route respects capability, volume, delivery window, driver shift and stop limit. Outsourcing is always allowed, so the model is never infeasible.</p>
+
+<h2>2. Approach and algorithm decisions</h2>
+<table>
+<tr><th style="width:27%">Choice</th><th>Rejected, and why</th></tr>
+<tr><td>Routes as variables</td><td><b>Generalised assignment:</b> an order's cost depends on what shares its truck. <b>Arc-based MILP:</b> at 8 orders its LP bound was 72% below the optimum (mine: 6%) and it took 80 s (mine: 0.6 s). Kept as a cross-check: both agreed on all 15 cases</td></tr>
+<tr><td>Column generation, then MILP</td><td><b>OR-Tools routing:</b> no lower bound or shadow prices. <b>Listing all routes:</b> too many at seven orders per truck</td></tr>
+<tr><td>Neighbourhood search to scale</td><td><b>Genetic algorithm:</b> crossover breaks routes. <b>Small-swap annealing:</b> struggles to close a truck</td></tr>
+<tr><td>SciPy/HiGHS and PuLP/CBC</td><td><b>Pyomo, CVXPY:</b> extra layers. <b>Gurobi:</b> paid. Two solvers catch each other's bugs</td></tr>
+<tr><td>One cost in rupees</td><td><b>Weighted scores:</b> hard to defend, and shadow prices would mean nothing</td></tr>
+</table>
+<p>Baselines are nearest truck, greedy insertion and Hungarian in rounds. My first greedy lost to nearest-truck, because the first order carried the whole cost of opening a truck. I fixed it so as not to flatter the exact method.</p>
+<p><b>Simplifications.</b> Fixed paths inside blocks, constant travel times and one trip per truck. The travel-time one matters most, so I tested it with simulated delays.</p>
+
+<h2>3. Results and error analysis</h2>
+<table class="n">
+<tr><th>Average over 10 days</th><th>Nearest</th><th>Greedy</th><th>Hungarian</th><th>Search</th><th>Exact</th></tr>
+<tr><td>Normal day: cost (₹)</td><td>13,077</td><td>11,689</td><td>12,631</td><td>9,970</td><td><b>9,878</b></td></tr>
+<tr><td>Normal day: gap to bound</td><td>34.4%</td><td>20.0%</td><td>30.0%</td><td>2.3%</td><td><b>1.4%</b></td></tr>
+<tr><td>Short of trucks: gap</td><td>31.8%</td><td>19.9%</td><td>17.7%</td><td>1.1%</td><td><b>0.0%</b></td></tr>
+<tr><td>Tight windows: gap</td><td>61.5%</td><td>21.4%</td><td>23.4%</td><td>0.6%</td><td><b>0.0%</b></td></tr>
+<tr><td>One drop per truck: gap</td><td>17.5%</td><td>1.1%</td><td><b>0.0%</b></td><td>0.0%</td><td>0.0%</td></tr>
+</table>
+<p>All plans met 100% of hard constraints, checked by an independent validator. The exact method proved optimality in 43 of 50 cases. On normal days it cost 24.5% less than nearest-truck and 15.5% less than greedy: about ₹9.6 lakh a year per three vans against nearest-truck, at my assumed rates.</p>
+<p><b>Hungarian or greedy?</b> Hungarian is optimal when each truck makes one drop. With several, its first round gives every truck an order, so it opens all eight where 5.9 are enough. Greedy won 9 of 10 normal days.</p>
+<p><b>Shadow prices.</b> On truck-short days, one more medium van is worth up to ₹3,963 a day and one more refrigerated van ₹2,817. Re-solving gave ₹3,586 and ₹2,268, so I treat them as ceilings. <b>What-if</b> (cold chain rush): 20% more volume cuts cost 12%; an extra hour of shift saves nothing. Volume binds, time does not. <b>Sensitivity:</b> 50% dearer driving raises cost 10% and 50% dearer outsourcing 31%, but the plans barely change.</p>
+<p><b>Where it fails.</b> Quiet days are hardest: loose windows leave many near-equal routes, and half the normal days ended unproven, up to 3.6% above the bound. Travel times between vans are estimated, and are off by 25% per trip. Given Amazon's own three vans, I cut driving by only 1.3%: the savings come from fleet choice and outsourcing, not better sequencing.</p>
+
+<h2>4. Production and limitations</h2>
+<p><b>Production.</b> Solve overnight, and re-solve on cancellations, urgent orders or breakdowns. In tight-window tests the exact method finished days of about 50 orders in under a minute, but stopped 1–3% short at 70 or more; above about 60 orders I would switch to the search, giving up 4–7%. Greedy is the instant fallback, and the validator checks every plan before release. Two failure modes to watch: solver time-outs (the gap is always reported; accept under 2%) and stale fleet data (refuse old snapshots). I would plan with 15% extra travel time: simulated cost was the same, on-time delivery rose from 81% to 88%, and overtime halved.</p>
+<p><b>Limitation to fix first.</b> Travel times ignore rush hour, and the fleet and prices are assumed. Both need the operator's own GPS and cost data before any savings figure is promised.</p>
+</html>
