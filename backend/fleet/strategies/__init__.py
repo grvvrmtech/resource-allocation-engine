@@ -1,0 +1,32 @@
+"""Strategy registry. Each strategy is a function Problem -> Plan."""
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from ..models import Plan
+from ..problem import Problem
+from .nearest import nearest_truck
+
+
+@dataclass(frozen=True)
+class Strategy:
+    run: Callable[..., Plan]
+    label: str
+    about: str
+
+
+STRATEGIES: dict[str, Strategy] = {
+    "nearest": Strategy(nearest_truck, "Nearest truck",
+                        "Takes orders as booked and gives each to the closest truck that can still fit it."),
+}
+
+
+def solve(p: Problem, strategy: str, **options) -> Plan:
+    if strategy not in STRATEGIES:
+        raise ValueError(f"unknown strategy '{strategy}'")
+    start = time.perf_counter()
+    plan = STRATEGIES[strategy].run(p, **options)
+    plan.strategy, plan.runtime_s = strategy, time.perf_counter() - start
+    return plan
