@@ -11,3 +11,19 @@ Each entry says what was chosen, what was rejected and why, and what it costs us
 **Rejected:** LaDe, Delhivery, synthetic only (see `DATA.md`).
 **Why:** the only one of these with volumes, vehicle capacity, service times and real travel times together.
 **Cost:** truck types and money values are not in the data and must be assumed.
+
+## D3. Combine several vans' work into one planning day
+**Rejected:** splitting a single van's route among smaller vehicles.
+**Why:** 88% of depot-days have three or more vans, so real multi-van days exist. Splitting one route would be artificial, since one van already did it.
+**Cost:** Amazon gives travel times only within a van's route. Times between different vans' zones are estimated from coordinates. The error is measured, not assumed (`docs/ANALYSIS.md`).
+
+**How days are chosen:** first two qualifying depot-days per metro by date, first three "High" rated routes by ID. The rule was fixed before any algorithm ran, so days are not picked for flattering results.
+
+## D4. An order is a delivery block: neighbouring zones worth about 40 minutes
+**Rejected:** one stop per order (about 450 per day; hopeless for an exact solver, and dispatchers do not move single parcels between vans); one zone per order (about 60 per day, but a half-day van would take 10-15 of them, and exact route pricing explodes with route length).
+**Why:** blocks keep every package's volume and service time, match how work is handed out, and give 5-7 orders per half-day van.
+**Cost:** the path inside a block is fixed by a nearest-neighbour tour, so savings inside blocks are out of reach.
+
+## D5. Money is modelled in rupees with assumed rates
+**Why rupees:** the intended operator is Indian; the US data is a test bed for geography, volumes and times.
+**Cost:** percentages depend on the assumed rates. The sensitivity analysis shows how much.
