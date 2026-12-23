@@ -42,3 +42,8 @@ Each entry says what was chosen, what was rejected and why, and what it costs us
 **Rejected:** a single assignment (only one order per truck); an auction algorithm (same optimum, no benefit at this size).
 **Why:** SciPy's `linear_sum_assignment` is exact and instant, and repeating it is the natural way to reach several orders per truck.
 **Cost:** each round is optimal, the sequence is not. It hands work to every truck in round one, so it uses too many trucks on quiet days.
+
+## D9. Large neighbourhood search as the scalable heuristic
+**Rejected:** genetic algorithms (crossover breaks routes and needs repair anyway); pure simulated annealing with small swaps (slow to cross the barrier of closing a truck).
+**Why:** removing and rebuilding part of a plan suits tightly constrained routing, and one of the moves empties a whole truck, which is where activation cost is saved. Regret insertion places the orders with fewest good options first.
+**Cost:** no proof of quality. The exact method supplies the bound that shows how good it is.

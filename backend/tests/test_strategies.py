@@ -41,3 +41,8 @@ def test_hungarian_is_optimal_with_one_drop_per_truck():
     best = min(p.plan_cost({k: [o] for k, o in enumerate(pick) if o is not None})
                for pick in set(permutations(slots, p.m)))
     assert p.plan_cost(solve(p, "hungarian").routes) == pytest.approx(best)
+
+
+def test_search_never_ends_worse_than_its_start(p):
+    simple = min(p.plan_cost(solve(p, s).routes) for s in ("greedy", "hungarian"))
+    assert p.plan_cost(solve(p, "lns", iterations=100).routes) <= simple + 1e-6
