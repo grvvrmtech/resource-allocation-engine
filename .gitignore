@@ -14,3 +14,4 @@ data/processed/*
 !data/**/.gitkeep
 *.log
 .DS_Store
+*.bundle
