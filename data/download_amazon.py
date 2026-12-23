@@ -2,6 +2,7 @@
 
     python data/download_amazon.py            # a few complete delivery days (small)
     python data/download_amazon.py --full     # all three files (very large)
+    python data/download_amazon.py --local    # cut the sample from full files already in data/raw
 
 Only the Python standard library is used. Licence: CC BY-NC 4.0, do not redistribute.
 
@@ -130,11 +131,12 @@ def choose_days(route_file: Path, vans: int, per_metro: int) -> list[tuple[str, 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--full", action="store_true")
+    parser.add_argument("--local", action="store_true")
     parser.add_argument("--vans", type=int, default=3, help="Amazon routes combined into one day")
     parser.add_argument("--per-metro", type=int, default=2)
     args = parser.parse_args()
     RAW.mkdir(exist_ok=True)
-    route_file = download(FILES["route"])
+    route_file = RAW / FILES["route"] if args.local else download(FILES["route"])
     if args.full:
         for name in (FILES["packages"], FILES["travel"]):
             download(name)
@@ -147,6 +149,12 @@ def main() -> None:
     routes = dict(iter_routes(route_file, set(wanted)))
     (sample / FILES["route"]).write_text(json.dumps({r: routes[r] for r in sorted(wanted)}))
     for name in (FILES["packages"], FILES["travel"]):
+        if args.local:
+            records = dict(iter_routes(RAW / name, set(wanted)))
+            if len(records) != len(wanted):
+                raise SystemExit(f"{name}: only {len(records)} of {len(wanted)} routes found; is it complete?")
+            (sample / name).write_text(json.dumps(records))
+            continue
         remote, records = RemoteFile(BASE + name), {}
         for i, route_id in enumerate(sorted(wanted), 1):
             records[route_id] = remote.fetch(route_id)
