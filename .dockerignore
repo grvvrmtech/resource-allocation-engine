@@ -1,0 +1,14 @@
+.git
+.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+data
+results
+experiments
+mlruns
+mlflow.db*
+docs
+write-up
+backend/tests
