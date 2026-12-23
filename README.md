@@ -34,7 +34,7 @@ npm run dev                      # then open http://localhost:5173
 It works straight away on five synthetic days. For the ten real days used in the results:
 ```bash
 python data/download_amazon.py   # fetches only the 30 routes needed, plus the 79 MB route index
-python data/prepare_days.py      # needs the backend environment
+python data/prepare_days.py      # run it inside the backend environment
 ```
 The Amazon licence (CC BY-NC 4.0) does not suit redistribution here, so the data is not in the repo. The map background needs internet; without it the map still draws, on plain grey.
 

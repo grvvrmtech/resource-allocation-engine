@@ -6,10 +6,10 @@
 
 Only the Python standard library is used. Licence: CC BY-NC 4.0, do not redistribute.
 
-How the small mode works: the files are huge JSON objects keyed by route ID in
-sorted order. IDs are random, so their position in the file can be estimated from
-the ID and corrected with a few short range requests. That fetches tens of MB
-instead of gigabytes.
+How the small mode works: the three files list the same routes in the same order.
+The route file is downloaded whole, so a route's place in it says roughly where to
+look in the two big files; a few short range requests correct the guess. That
+fetches tens of MB instead of gigabytes.
 """
 from __future__ import annotations
 
@@ -31,17 +31,13 @@ RAW = ROOT / "raw"
 STEP = 1 << 16
 
 
-def key(route_id: str) -> float:
-    """Position of a route ID among random IDs, as a fraction from 0 to 1."""
-    return int(route_id.removeprefix("RouteID_").replace("-", "")[:12], 16) / 16**12
-
-
 class RemoteFile:
-    def __init__(self, url: str):
+    def __init__(self, url: str, order: list[str]):
         self.url = url
+        self.rank = {r: i for i, r in enumerate(order)}
         with urllib.request.urlopen(urllib.request.Request(url, method="HEAD")) as r:
             self.size = int(r.headers["Content-Length"])
-        self.seen: dict[float, int] = {0.0: 0, 1.0: self.size}  # id fraction -> byte offset
+        self.seen: dict[int, int] = {-1: 0, len(order): self.size}  # route rank -> byte offset
         self.bytes_read = 0
 
     def read(self, start: int, length: int) -> bytes:
@@ -63,14 +59,16 @@ class RemoteFile:
         return None, self.size
 
     def fetch(self, route_id: str) -> dict:
-        target = key(route_id)
+        if route_id not in self.rank:
+            raise LookupError(f"{route_id} is not in the route file")
+        target = self.rank[route_id]
         for attempt in range(200):
             known = sorted(self.seen)
             i = bisect.bisect_left(known, target)
             hi = known[min(i, len(known) - 1)]
             lo = known[max(i - 1, 0)]
             a, b = self.seen[lo], self.seen[hi]
-            if hi == target and target not in (0.0, 1.0):
+            if hi == target:
                 return self.record(b, route_id)
             # Estimating alone can creep one record at a time, so every third step halves the range
             share = 0.5 if attempt % 3 == 2 else (target - lo) / (hi - lo)
@@ -83,8 +81,8 @@ class RemoteFile:
                     break
             if found == route_id:
                 return self.record(offset, route_id)
-            self.seen[key(found)] = offset
-        raise LookupError(f"{route_id} not found; the file may not be sorted. Use --full.")
+            self.seen[self.rank[found]] = offset
+        raise LookupError(f"{route_id} not found where the route file says it should be. Use --full.")
 
     def record(self, offset: int, route_id: str) -> dict:
         buffer, body = b"", len(MARK)
@@ -146,7 +144,8 @@ def main() -> None:
     print(f"{len(chosen)} days, {len(wanted)} routes")
     sample = RAW / "sample"
     sample.mkdir(exist_ok=True)
-    routes = dict(iter_routes(route_file, set(wanted)))
+    routes = dict(iter_routes(route_file))
+    order = list(routes)
     (sample / FILES["route"]).write_text(json.dumps({r: routes[r] for r in sorted(wanted)}))
     for name in (FILES["packages"], FILES["travel"]):
         if args.local:
@@ -155,7 +154,7 @@ def main() -> None:
                 raise SystemExit(f"{name}: only {len(records)} of {len(wanted)} routes found; is it complete?")
             (sample / name).write_text(json.dumps(records))
             continue
-        remote, records = RemoteFile(BASE + name), {}
+        remote, records = RemoteFile(BASE + name, order), {}
         for i, route_id in enumerate(sorted(wanted), 1):
             records[route_id] = remote.fetch(route_id)
             print(f"\r{name}: {i}/{len(wanted)} routes, {remote.bytes_read / 1e6:.0f} MB read", end="", flush=True)
