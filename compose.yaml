@@ -1,0 +1,20 @@
+# docker compose up --build                      app only, http://localhost:8000
+# docker compose --profile experiments up        also MLflow, http://localhost:5000
+services:
+  app:
+    build: .
+    image: fleet-allocator
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - ./data/processed:/app/data/processed:ro   # real Amazon days, if you prepared any
+    restart: unless-stopped
+
+  mlflow:
+    profiles: [experiments]
+    image: python:3.12-slim
+    working_dir: /repo
+    command: >
+      sh -c "pip install -q mlflow==2.22.0 sqlalchemy==2.0.41 &&
+             mlflow ui --host 0.0.0.0 --backend-store-uri sqlite:////repo/mlflow.db"
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: [".:/repo"]
