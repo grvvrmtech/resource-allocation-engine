@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from ..models import Plan
 from ..problem import Problem
 from .greedy import greedy_insertion
+from .hungarian import hungarian_rounds
 from .nearest import nearest_truck
 
 
@@ -23,6 +24,8 @@ STRATEGIES: dict[str, Strategy] = {
                         "Takes orders as booked and gives each to the closest truck that can still fit it."),
     "greedy": Strategy(greedy_insertion, "Greedy insertion",
                        "Places the hardest orders first, each where it adds the least cost. Never reconsiders."),
+    "hungarian": Strategy(hungarian_rounds, "Hungarian rounds",
+                          "Finds the best one-order-per-truck matching, then repeats with the orders left over."),
 }
 
 

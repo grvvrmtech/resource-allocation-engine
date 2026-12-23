@@ -30,3 +30,14 @@ def test_edge_cases(name):
     assert solve(none, name).routes == {}
     no_trucks = Problem(make_instance("synthetic-1", orders=5, trucks=0))
     assert solve(no_trucks, name).routes == {}
+
+
+def test_hungarian_is_optimal_with_one_drop_per_truck():
+    """Checked against brute force over every possible matching."""
+    from itertools import permutations
+
+    p = Problem(make_instance("synthetic-1", "single_drop", trucks=4, orders=5))
+    slots = [*range(p.n), *[None] * p.m]
+    best = min(p.plan_cost({k: [o] for k, o in enumerate(pick) if o is not None})
+               for pick in set(permutations(slots, p.m)))
+    assert p.plan_cost(solve(p, "hungarian").routes) == pytest.approx(best)
