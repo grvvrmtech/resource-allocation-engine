@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from ..models import Plan
 from ..problem import Problem
+from .greedy import greedy_insertion
 from .nearest import nearest_truck
 
 
@@ -20,6 +21,8 @@ class Strategy:
 STRATEGIES: dict[str, Strategy] = {
     "nearest": Strategy(nearest_truck, "Nearest truck",
                         "Takes orders as booked and gives each to the closest truck that can still fit it."),
+    "greedy": Strategy(greedy_insertion, "Greedy insertion",
+                       "Places the hardest orders first, each where it adds the least cost. Never reconsiders."),
 }
 
 
