@@ -46,3 +46,22 @@ def test_out_of_time_still_returns_a_valid_plan():
     p = Problem(make_instance("synthetic-1"))
     plan = solve(p, "exact", time_limit_s=0.0)
     assert plan.status != "optimal" and p.plan_cost(plan.routes) < sum(p.outsource)
+
+
+def test_time_limit_is_respected():
+    from time import perf_counter
+
+    from fleet.blocks import build_day
+    from fleet.scenarios import from_day
+    from fleet.strategies.exact import exact
+    from fleet.synthetic import synthetic_records
+
+    p = Problem(from_day(build_day(synthetic_records(11, vans=6), "big", "synthetic"), "normal", trucks=16))
+    solve(p, "lns")  # the search inside the exact method is not interruptible, so allow for it
+    start = perf_counter()
+    solve(p, "lns")
+    search = perf_counter() - start
+    start = perf_counter()
+    plan = exact(p, time_limit_s=search + 5)
+    assert perf_counter() - start < 2 * search + 5 + 8
+    assert p.plan_cost(plan.routes) < sum(p.outsource)

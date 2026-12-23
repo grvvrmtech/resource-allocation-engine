@@ -133,13 +133,13 @@ class ClassPricer:
                             nxt.setdefault(nx, []).append(label)
                 if made > limit or time.perf_counter() > deadline:
                     raise OutOfBudget
-            layer = {o: _undominated(labels, beam, all_sets) for o, labels in nxt.items()}
+            layer = {o: _undominated(labels, beam, all_sets, deadline) for o, labels in nxt.items()}
             stops += 1
         ranked = sorted(found.values())
         return [(rc, Column(self.cls, path, p.route_cost(k, list(path)))) for rc, path in ranked]
 
 
-def _undominated(labels: list[tuple], beam: int | None, all_sets: bool) -> list[tuple]:
+def _undominated(labels: list[tuple], beam: int | None, all_sets: bool, deadline: float) -> list[tuple]:
     labels.sort(key=lambda x: x[0])
     if beam:
         labels = labels[:beam * 4]
@@ -152,7 +152,9 @@ def _undominated(labels: list[tuple], beam: int | None, all_sets: bool) -> list[
                 group.append(x)
                 kept.append(x)
         return kept
-    for x in labels:
+    for i, x in enumerate(labels):
+        if i % 256 == 0 and time.perf_counter() > deadline:  # comparing long lists is the slow part
+            raise OutOfBudget
         _, t, load, mask, _ = x
         if not any(y[1] <= t and y[2] <= load and y[3] & mask == y[3] for y in kept):
             kept.append(x)
