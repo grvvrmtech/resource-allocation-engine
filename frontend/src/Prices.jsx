@@ -17,14 +17,14 @@ export default function Prices({ plan, orders }) {
   return (
     <div className="prices">
       <div>
-        <h3>What one more truck would save today</h3>
+        <h3>What one more truck could save today</h3>
         <ul>{trucks.map((t) => row(t.trucks[0], `${t.kind}, ${t.yard}, from ${clock(t.shift_start)}`, t.price))}</ul>
-        <p className="note">₹0 means that type of truck is not a bottleneck.</p>
+        <p className="note">Estimates. When we re-planned with the extra truck, savings averaged 11% lower. ₹0 means that type is not a bottleneck.</p>
       </div>
       <div>
         <h3>Most expensive orders to serve</h3>
         <ul>{dearest.map(({ o, price }) => row(o.id, `${o.id}${o.needs.length ? `, ${o.needs.map((n) => (n === "reefer" ? "refrigerated" : "tail-lift")).join(", ")}` : ""}${o.priority > 1 ? ", priority" : ""}`, price))}</ul>
-        <p className="note">Charging less than this for the order loses money today.</p>
+        <p className="note">Roughly what dropping the order would save today, so a sensible minimum price.</p>
       </div>
     </div>
   );

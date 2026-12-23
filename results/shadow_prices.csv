@@ -1,0 +1,51 @@
+day,what,item,shadow_price,actual_change,resolved
+DAU1-2018-07-23,one more truck,medium (North yard),4384.57,3387.91,bounded
+DAU1-2018-07-23,one more truck,small (West yard),2763.22,2256.56,optimal
+DAU1-2018-07-23,one more truck,reefer (South yard),2905.94,2113.0,optimal
+DAU1-2018-07-23,one more truck,medium (North yard),4384.57,3625.68,optimal
+DAU1-2018-07-23,one order fewer,V1-B03 liftgate p1,1778.5,1778.5,optimal
+DAU1-2018-07-23,one order fewer,V1-B08 no needs p1,1649.7,1649.7,optimal
+DAU1-2018-07-23,one order fewer,V3-B04 no needs p1,1357.9,1357.9,optimal
+DAU1-2018-07-23,one order fewer,V2-B09 no needs p1,776.74,802.45,optimal
+DAU1-2018-07-23,one order fewer,V3-B09 no needs p1,770.0,770.0,optimal
+DAU1-2018-07-23,one order fewer,V2-B02 no needs p1,697.74,615.28,optimal
+DBO2-2018-07-20,one more truck,medium (North yard),3278.5,3288.85,optimal
+DBO2-2018-07-20,one more truck,small (West yard),1782.02,1838.73,optimal
+DBO2-2018-07-20,one more truck,reefer (South yard),1803.21,1798.95,optimal
+DBO2-2018-07-20,one more truck,medium (North yard),3278.5,3288.85,optimal
+DBO2-2018-07-20,one order fewer,V3-B05 no needs p1,1620.3,1620.3,optimal
+DBO2-2018-07-20,one order fewer,V2-B01 reefer p1,1379.9,1357.02,optimal
+DBO2-2018-07-20,one order fewer,V3-B03 no needs p1,1370.4,1370.4,optimal
+DBO2-2018-07-20,one order fewer,V1-B02 no needs p3,764.8,832.11,optimal
+DBO2-2018-07-20,one order fewer,V1-B08 liftgate p1,755.47,883.52,optimal
+DBO2-2018-07-20,one order fewer,V1-B07 no needs p3,654.04,763.13,optimal
+DCH2-2018-07-20,one more truck,medium (North yard),4581.85,4056.93,optimal
+DCH2-2018-07-20,one more truck,small (West yard),2695.79,2494.21,optimal
+DCH2-2018-07-20,one more truck,reefer (South yard),3571.61,2725.07,optimal
+DCH2-2018-07-20,one more truck,medium (North yard),4581.85,4053.29,optimal
+DCH2-2018-07-20,one order fewer,V2-B08 no needs p2,2166.57,1595.31,optimal
+DCH2-2018-07-20,one order fewer,V3-B05 reefer p2,2064.69,1669.34,optimal
+DCH2-2018-07-20,one order fewer,V3-B08 reefer p2,2045.79,1651.99,optimal
+DCH2-2018-07-20,one order fewer,V2-B07 no needs p1,1117.0,1117.0,optimal
+DCH2-2018-07-20,one order fewer,V3-B06 no needs p1,1102.5,1102.5,optimal
+DCH2-2018-07-20,one order fewer,V3-B01 no needs p1,1099.21,1099.21,optimal
+DLA7-2018-07-19,one more truck,medium (North yard),3474.4,3430.39,optimal
+DLA7-2018-07-19,one more truck,small (West yard),2774.66,2412.21,optimal
+DLA7-2018-07-19,one more truck,reefer (South yard),2682.83,2119.17,optimal
+DLA7-2018-07-19,one more truck,medium (North yard),3474.4,3421.65,optimal
+DLA7-2018-07-19,one order fewer,V2-B04 reefer p1,2277.2,2277.2,optimal
+DLA7-2018-07-19,one order fewer,V3-B08 no needs p1,1797.2,1797.2,optimal
+DLA7-2018-07-19,one order fewer,V1-B03 no needs p1,1567.9,1467.8,optimal
+DLA7-2018-07-19,one order fewer,V3-B04 no needs p1,923.0,907.52,optimal
+DLA7-2018-07-19,one order fewer,V2-B06 no needs p1,881.56,804.89,optimal
+DLA7-2018-07-19,one order fewer,V3-B07 no needs p1,802.94,742.88,optimal
+DSE2-2018-07-21,one more truck,medium (North yard),4097.08,3654.63,optimal
+DSE2-2018-07-21,one more truck,small (West yard),2577.88,2322.19,optimal
+DSE2-2018-07-21,one more truck,reefer (South yard),3120.02,2582.68,optimal
+DSE2-2018-07-21,one more truck,medium (North yard),4097.08,3654.63,optimal
+DSE2-2018-07-21,one order fewer,V2-B09 reefer p2,1601.9,1427.54,optimal
+DSE2-2018-07-21,one order fewer,V1-B02 no needs p1,1540.2,1540.2,optimal
+DSE2-2018-07-21,one order fewer,V3-B07 reefer p2,1497.9,1345.85,optimal
+DSE2-2018-07-21,one order fewer,V2-B01 no needs p1,673.39,815.92,optimal
+DSE2-2018-07-21,one order fewer,V3-B04 no needs p2,568.92,641.04,optimal
+DSE2-2018-07-21,one order fewer,V1-B08 no needs p1,459.44,622.42,optimal
