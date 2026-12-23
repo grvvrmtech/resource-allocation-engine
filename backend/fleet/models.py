@@ -54,7 +54,8 @@ class Order:
     ready: float  # receiving opens; an early truck waits
     due: float  # promised time; later is allowed but costs money
     close: float  # receiving closes; hard limit
-    service_min: float
+    service_min: float  # total time on site, including driving inside the block
+    drive_min: float = 0.0  # the driving part of service_min; costs money like any driving
     needs: list[str] = field(default_factory=list)
     priority: int = 1  # 1 normal, 2 important, 3 critical
     stops: int = 1  # customer stops inside the block
@@ -67,16 +68,17 @@ class Order:
         _require(isfinite(self.volume_l) and self.volume_l > 0, f"{self.id}: volume must be positive")
         _require(self.ready <= self.due <= self.close, f"{self.id}: needs ready <= due <= close")
         _require(self.priority in (1, 2, 3), f"{self.id}: priority must be 1, 2 or 3")
-        _require(self.service_min > 0, f"{self.id}: service time must be positive")
+        _require(0 <= self.drive_min <= self.service_min and self.service_min > 0,
+                 f"{self.id}: needs 0 <= drive_min <= service_min and service_min > 0")
 
 
 @dataclass
 class Travel:
-    """Travel times. Known minutes where the data has them, a fitted line elsewhere."""
+    """Travel minutes between known places, plus a fitted line for anything added later."""
 
     base_min: float = 3.0  # estimate = base + per_km * straight-line km
     per_km: float = 1.9
-    minutes: list[list[float | None]] = field(default_factory=list)  # [0] is the depot
+    minutes: list[list[float]] = field(default_factory=list)  # row/column 0 is the depot
 
     def __post_init__(self) -> None:
         _require(self.base_min >= 0 and self.per_km > 0, "travel estimate must be positive")
@@ -88,6 +90,7 @@ class Config:
     """Cost and planning assumptions; all adjustable from the UI."""
 
     travel_buffer: float = 1.0  # >1 plans with slower travel than expected
+    load_min: float = 15.0  # loading at the depot before the first delivery
     late_per_min: float = 4.0  # rupees, times priority multiplier
     outsource_base: float = 400.0
     outsource_per_stop: float = 25.0
@@ -98,7 +101,7 @@ class Config:
     def __post_init__(self) -> None:
         _require(0 < self.travel_buffer <= 5, "travel buffer must be between 0 and 5")
         _require(len(self.priority_multiplier) == 3, "need three priority multipliers")
-        _require(min(self.late_per_min, self.outsource_base, self.outsource_per_stop, self.outsource_per_l,
+        _require(min(self.load_min, self.late_per_min, self.outsource_base, self.outsource_per_stop, self.outsource_per_l,
                      self.drive_cost_factor, *self.priority_multiplier) >= 0, "costs cannot be negative")
 
 

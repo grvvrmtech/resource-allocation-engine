@@ -27,3 +27,8 @@ Each entry says what was chosen, what was rejected and why, and what it costs us
 ## D5. Money is modelled in rupees with assumed rates
 **Why rupees:** the intended operator is Indian; the US data is a test bed for geography, volumes and times.
 **Cost:** percentages depend on the assumed rates. The sensitivity analysis shows how much.
+
+## D6. Repair travel times so that detours are never quicker
+**Rejected:** using Amazon's averages as they are; symmetrising them.
+**Why:** averages of real trips are inconsistent, and the exact solver assumes that skipping a stop never makes a route longer. Symmetrising would throw away real one-way effects.
+**What went wrong first:** the first version treated blocks as points, so a truck could "teleport" across one for free and 57% of entries were shortened. Charging for the driving inside a block fixed it, and that driving is now part of route cost too.
