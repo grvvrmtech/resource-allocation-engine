@@ -1,0 +1,52 @@
+{
+  "routes": 6112,
+  "depot_days": 521,
+  "depot_days_with_3_or_more_vans": 461,
+  "van_pairs_sharing_a_zone": 5.1796474386643415e-05,
+  "stops_per_route": {
+    "p10": 104.0,
+    "p50": 150.0,
+    "p90": 185.0
+  },
+  "zones_per_route": {
+    "p10": 13.0,
+    "p50": 20.0,
+    "p90": 27.0
+  },
+  "stops_without_zone": 0.007251659867655816,
+  "packages": 1457175,
+  "scan_status": {
+    "DELIVERED": 1446129,
+    "DELIVERY_ATTEMPTED": 11014,
+    "REJECTED": 32
+  },
+  "van_fill": {
+    "p10": 0.549,
+    "p50": 0.737,
+    "p90": 0.949,
+    "share_over_100pct": 0.001963350785340314
+  },
+  "package_litres": {
+    "p10": 1.238,
+    "p50": 5.742,
+    "p90": 25.925
+  },
+  "service_hours_per_route": {
+    "p10": 3.434,
+    "p50": 4.475,
+    "p90": 5.685
+  },
+  "windowed_packages_per_route": {
+    "p10": 2.0,
+    "p50": 15.0,
+    "p90": 40.0
+  },
+  "windowed_share": 0.07822876456156605,
+  "window_hours": {
+    "p1": 4.0,
+    "p10": 7.0,
+    "p50": 8.0,
+    "p90": 13.0
+  },
+  "windows_ending_before_departure": 0
+}

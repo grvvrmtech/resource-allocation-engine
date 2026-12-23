@@ -21,3 +21,16 @@ The Amazon data is CC BY-NC 4.0, so it is downloaded by script and never committ
 - Travel times are past averages with no rush-hour pattern
 - Coordinates were shifted for privacy
 - Service times are Amazon's planned values, not measurements
+
+## What the full training set shows
+Computed by `experiments/explore.py` over all 6,112 routes and 1.46 million packages (`results/explore.json`).
+
+| Question | Finding | Consequence |
+|---|---|---|
+| Do vans share a depot and date? | 461 of 521 depot-days have 3 or more vans | We can build real multi-van days |
+| Do vans overlap? | About 1 van pair in 19,000 shares a zone | Zones are a natural unit of assignment |
+| How full are vans? | Median 74%, 90th percentile 95% | Capacity is a real constraint. Published work that ignores it does so for *sequencing*, not assignment |
+| Are there windows? | 7.8% of packages; median length 8 h, 1% are 4 h or shorter | Windows are loose; tight ones must be tested as a scenario |
+| Impossible windows? | None end before departure | No cleaning needed |
+| Missing zones? | 0.7% of stops | Use the nearest stop's zone |
+| Work per van? | Median 4.5 h of service, 20 zones, 150 stops | |
