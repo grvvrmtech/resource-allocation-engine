@@ -47,3 +47,12 @@ Each entry says what was chosen, what was rejected and why, and what it costs us
 **Rejected:** genetic algorithms (crossover breaks routes and needs repair anyway); pure simulated annealing with small swaps (slow to cross the barrier of closing a truck).
 **Why:** removing and rebuilding part of a plan suits tightly constrained routing, and one of the moves empties a whole truck, which is where activation cost is saved. Regret insertion places the orders with fewest good options first.
 **Cost:** no proof of quality. The exact method supplies the bound that shows how good it is.
+
+## D10. Exact method: column generation, then a MILP over routes
+**Rejected:** solving the arc-based MILP directly (weak bound, slow; built as a cross-check); OR-Tools routing (a heuristic: no bound, no duals); listing every feasible route up front (too many when trucks hold seven orders).
+**Why:** it gives three things at once: a plan, a proven bound and a price for each order and truck class. When the bound and plan differ, listing every route that could still close the gap proves optimality.
+**Cost:** the hardest code in the repo, and quiet days are the slowest, because loose windows allow many near-equal routes. A time limit returns the best plan and bound found so far.
+
+## D11. SciPy (HiGHS) for the route model, PuLP (CBC) for the cross-check
+**Rejected:** Pyomo and CVXPY (extra layers we do not need); Gurobi and CPLEX (paid).
+**Why:** column generation solves many small LPs and needs duals; SciPy runs HiGHS in-process, while PuLP starts a new process for each solve. PuLP reads like the maths, which suits a one-off verification model. Two solvers also mean one solver's bug cannot confirm itself.
