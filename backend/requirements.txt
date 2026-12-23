@@ -1,0 +1,7 @@
+# Python 3.11 - 3.13
+numpy==2.2.6
+scipy==1.15.3
+pulp==2.9.0
+fastapi==0.115.12
+uvicorn==0.34.2
+pydantic==2.11.4
