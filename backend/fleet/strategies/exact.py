@@ -22,6 +22,7 @@ from .lns import large_neighbourhood_search
 from .pricing import ClassPricer, Column, OutOfBudget
 
 TOL = 0.01  # rupees
+MAX_LISTED = 40_000  # HiGHS ignores its time limit while loading far bigger models than this
 
 
 class _Master:
@@ -147,9 +148,12 @@ def exact(p: Problem, time_limit_s: float = 60.0) -> Plan:
     if converged and upper - lower > TOL:
         gap = upper - lower
         try:
-            columns = [c for i, pricer in enumerate(pricers)
-                       for _, c in pricer.generate(prices, class_prices[i], threshold=gap + TOL,
-                                                   all_sets=True, deadline=deadline)]
+            columns: list[Column] = []
+            for i, pricer in enumerate(pricers):
+                columns += [c for _, c in pricer.generate(prices, class_prices[i], threshold=gap + TOL,
+                                                          all_sets=True, deadline=deadline)]
+                if len(columns) > MAX_LISTED:
+                    raise OutOfBudget
             trace["routes_listed"] = len(columns)
             lower = max(lower, min(improve(columns), upper))
         except OutOfBudget:
