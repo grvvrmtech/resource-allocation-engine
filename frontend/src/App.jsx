@@ -137,6 +137,7 @@ export default function App() {
                 <b>
                   Cheapest plan: {best.label}, {rupees(best.metrics.cost)}.
                   {before != null && Math.abs(best.metrics.cost - before) >= 0.5 && ` That is ${rupees(Math.abs(best.metrics.cost - before))} ${best.metrics.cost > before ? "more" : "less"} than before your change.`}
+                  {before != null && Math.abs(best.metrics.cost - before) < 0.5 && " Your change made no difference to the cost."}
                 </b>
               )}
             </p>
@@ -156,7 +157,7 @@ export default function App() {
                         {p && (p.gap == null ? `${p.metrics.outsourced} outsourced`
                           : p.metrics.status === "optimal" ? "Proven best possible"
                           : p.gap < 0.005 ? "Matches the best possible"
-                          : `At most ${number(p.gap, 1)}% above the best possible`)}
+                          : `${shown.exact?.metrics.status === "optimal" ? "" : "At most "}${number(p.gap, 1)}% above the best possible`)}
                       </span>
                     </div>
                     <PlanMap instance={instance} plan={p} colours={colours} selected={selected} truck={truck}
