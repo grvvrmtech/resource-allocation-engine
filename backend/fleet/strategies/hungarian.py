@@ -11,6 +11,7 @@ from scipy.optimize import linear_sum_assignment
 
 from ..models import Plan
 from ..problem import Problem
+from .common import drop_losing_trucks, placement_cost
 
 
 def hungarian_rounds(p: Problem) -> Plan:
@@ -22,7 +23,7 @@ def hungarian_rounds(p: Problem) -> Plan:
         where = {}
         for k, route in routes.items():
             for j, o in enumerate(left):
-                cost, pos = p.best_insertion(k, route, o)
+                cost, pos = placement_cost(p, k, route, o)
                 gain[k, j] = -1e9 if cost == inf else p.outsource[o] - cost
                 where[k, j] = pos
         rows, cols = linear_sum_assignment(gain, maximize=True)
@@ -34,4 +35,4 @@ def hungarian_rounds(p: Problem) -> Plan:
         taken = {j for _, j in chosen}
         left = [o for j, o in enumerate(left) if j not in taken]
         rounds += 1
-    return Plan({k: r for k, r in routes.items() if r}, trace={"rounds": rounds})
+    return Plan(drop_losing_trucks(p, routes), trace={"rounds": rounds})

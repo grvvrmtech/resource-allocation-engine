@@ -32,3 +32,13 @@ Each entry says what was chosen, what was rejected and why, and what it costs us
 **Rejected:** using Amazon's averages as they are; symmetrising them.
 **Why:** averages of real trips are inconsistent, and the exact solver assumes that skipping a stop never makes a route longer. Symmetrising would throw away real one-way effects.
 **What went wrong first:** the first version treated blocks as points, so a truck could "teleport" across one for free and 57% of entries were shortened. Charging for the driving inside a block fixed it, and that driving is now part of route cost too.
+
+## D7. Spread a truck's opening cost when deciding placements
+**Rejected:** charging the first order the full activation and yard trips.
+**Why:** on the ten real days, greedy then outsourced orders rather than open trucks. It averaged about ₹15,270 on normal days, *worse* than the naive baseline (₹13,080). Spreading the cost brought it to ₹11,690. A weak greedy would have flattered the exact solver.
+**Cost:** a truck may be opened and then not fill up. A final pass closes any truck that costs more than outsourcing its orders.
+
+## D8. Hungarian in rounds
+**Rejected:** a single assignment (only one order per truck); an auction algorithm (same optimum, no benefit at this size).
+**Why:** SciPy's `linear_sum_assignment` is exact and instant, and repeating it is the natural way to reach several orders per truck.
+**Cost:** each round is optimal, the sequence is not. It hands work to every truck in round one, so it uses too many trucks on quiet days.
